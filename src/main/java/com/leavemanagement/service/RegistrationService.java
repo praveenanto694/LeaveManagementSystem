@@ -2,12 +2,16 @@ package com.leavemanagement.service;
 
 import com.leavemanagement.dto.RegistrationRequest;
 import com.leavemanagement.dto.RegistrationResponse;
+import com.leavemanagement.dto.ReportingManagerResponse;
+import com.leavemanagement.entity.Employee;
 import com.leavemanagement.entity.EmployeeMaster;
 import com.leavemanagement.enums.Role;
 import com.leavemanagement.repository.EmployeeRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
+import java.time.LocalDateTime;
 
 @Service
 public class RegistrationService {
@@ -17,11 +21,13 @@ public class RegistrationService {
     private static final String USERNAME_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
     private final SecureRandom random = new SecureRandom();
     private static final String PASSWORD_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*";
+    private final PasswordEncoder passwordEncoder;
 
-    public RegistrationService(EmployeeRepository employeeRepository, EmployeeMasterService employeeMasterService)
+    public RegistrationService(EmployeeRepository employeeRepository, EmployeeMasterService employeeMasterService, PasswordEncoder passwordEncoder)
     {
         this.employeeRepository = employeeRepository;
         this.employeeMasterService = employeeMasterService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public RegistrationResponse register(RegistrationRequest request){
@@ -47,7 +53,56 @@ public class RegistrationService {
 
         String password = generatePassword();
 
-        return null;
+        String passwordHash = passwordEncoder.encode(password);
+
+        LocalDateTime now = LocalDateTime.now();
+
+        Employee employee = new Employee();
+
+        employee.setName(employeeMasterResult.getName());
+        employee.setEmployeeId(employeeMasterResult.getEmployeeId());
+        employee.setEmail(employeeMasterResult.getEmail());
+        employee.setUsername(username);
+        employee.setPasswordHash(passwordHash);
+        employee.setPhoneNumber(employeeMasterResult.getPhoneNumber());
+        employee.setDepartment(employeeMasterResult.getDepartment());
+        employee.setActive(employeeMasterResult.isActive());
+        employee.setCreatedAt(now);
+        employee.setUpdatedAt(now);
+        employee.setDesignation(employeeMasterResult.getDesignation());
+        employee.setReportingManagerId(employeeMasterResult.getReportingManagerId());
+        employee.setRole(role);
+        employee.setLocation(employeeMasterResult.getLocation());
+
+        Employee savedEmployee = employeeRepository.save(employee);
+
+        RegistrationResponse response = new RegistrationResponse();
+
+        response.setEmployeeId(savedEmployee.getEmployeeId());
+        response.setName(savedEmployee.getName());
+        response.setDepartment(savedEmployee.getDepartment());
+        response.setDesignation(savedEmployee.getDesignation());
+        response.setPhoneNumber(savedEmployee.getPhoneNumber());
+        response.setEmail(savedEmployee.getEmail());
+        response.setLocation(savedEmployee.getLocation());
+        response.setUsername(savedEmployee.getUsername());
+        response.setPassword(password);
+        response.setRole(savedEmployee.getRole());
+
+        if (savedEmployee.getReportingManagerId() != null) {
+
+            EmployeeMaster manager = employeeMasterService
+                    .getEmployeeById(savedEmployee.getReportingManagerId());
+
+            ReportingManagerResponse managerResponse = new ReportingManagerResponse();
+
+            managerResponse.setEmployeeId(manager.getEmployeeId());
+            managerResponse.setName(manager.getName());
+
+            response.setReportingManager(managerResponse);
+        }
+
+        return response;
     }
 
 
