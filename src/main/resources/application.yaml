@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: leavemanagement
+
+  datasource:
+    url: jdbc:sqlserver://localhost:1433;databaseName=LeaveManagementDB;encrypt=true;trustServerCertificate=true
+    username: leave_app
+    password: ${DB_PASSWORD}
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    open-in-view: false
+
+server:
+  port: 8080
