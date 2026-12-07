@@ -6,13 +6,18 @@ import com.leavemanagement.dto.ReportingManagerResponse;
 import com.leavemanagement.entity.Employee;
 import com.leavemanagement.entity.EmployeeMaster;
 import com.leavemanagement.enums.Role;
+import com.leavemanagement.exception.EmployeeAlreadyRegisteredException;
+import com.leavemanagement.exception.EmployeeDetailsMismatchException;
+import com.leavemanagement.exception.EmployeeInactiveException;
 import com.leavemanagement.repository.EmployeeRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 
+@Slf4j
 @Service
 public class RegistrationService {
 
@@ -30,21 +35,24 @@ public class RegistrationService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    @Transactional
     public RegistrationResponse register(RegistrationRequest request){
 
+        log.info("Registration initiated for employeeId: {}",request.getEmployeeId());
         EmployeeMaster employeeMasterResult = employeeMasterService.getEmployeeById(request.getEmployeeId());
 
         if(!employeeMasterResult.isActive()){
 
-            throw new IllegalArgumentException("The Employee is not Active in our Company");
+            throw new EmployeeInactiveException("The Employee is not Active in our Company");
         }
 
         validateEmployeeDetails(request, employeeMasterResult);
 
-        System.out.println("Employee Details match with the master employees record");
+        log.debug("Employee Details validated successfully");
 
         if(employeeRepository.existsByEmployeeId(request.getEmployeeId())){
-            throw new IllegalArgumentException("Employee already registered");
+            log.warn("Duplicate registration attempt for employeeId: {}", request.getEmployeeId());
+            throw new EmployeeAlreadyRegisteredException("Employee already registered");
         }
 
         Role role = determineRole(employeeMasterResult.getDesignation());
@@ -102,6 +110,7 @@ public class RegistrationService {
             response.setReportingManager(managerResponse);
         }
 
+        log.info("Registration processing completed for employeeId: {}",savedEmployee.getEmployeeId());
         return response;
     }
 
@@ -113,7 +122,7 @@ public class RegistrationService {
                         !request.getDepartment().equalsIgnoreCase(employeeMaster.getDepartment()) ||
                                 !request.getPhoneNumber().equals(employeeMaster.getPhoneNumber())||
                                         !request.getEmail().equalsIgnoreCase(employeeMaster.getEmail())){
-            throw new IllegalArgumentException("Employee details do not match");
+            throw new EmployeeDetailsMismatchException("Employee details do not match");
         }
     }
 

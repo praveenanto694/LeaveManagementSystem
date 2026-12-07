@@ -14,5 +14,10 @@ spring:
     show-sql: true
     open-in-view: false
 
+logging:
+  level:
+    root: INFO
+    com.leavemanagement: DEBUG
+
 server:
   port: 8080
