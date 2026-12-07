@@ -18,6 +18,11 @@ logging:
   level:
     root: INFO
     com.leavemanagement: DEBUG
+    org.springframework.security: DEBUG
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: 3600
+  issuer: leave-management-system
 
 server:
   port: 8080

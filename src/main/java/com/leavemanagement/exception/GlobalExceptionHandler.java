@@ -56,4 +56,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInvalidCredentialException(InvalidCredentialsException exception){
+        ApiResponse<Void> reponse = new ApiResponse<>(exception.getMessage(), null);
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(reponse);
+    }
+
 }
