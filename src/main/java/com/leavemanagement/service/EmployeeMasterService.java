@@ -2,6 +2,7 @@ package com.leavemanagement.service;
 
 
 import com.leavemanagement.entity.EmployeeMaster;
+import com.leavemanagement.exception.EmployeeNotFoundException;
 import com.leavemanagement.repository.EmployeeMasterRepository;
 import org.springframework.stereotype.Service;
 
@@ -23,7 +24,7 @@ public class EmployeeMasterService {
 
         if(employee.isEmpty())
         {
-            throw new IllegalArgumentException("Employee not found");
+            throw new EmployeeNotFoundException("Employee not found");
         }
         return employee.get();
     }
