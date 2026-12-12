@@ -39,6 +39,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
     }
 
+    @ExceptionHandler(InvalidRequestException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInvalidRequestException(InvalidRequestException exception){
+        ApiResponse<Void> response = new ApiResponse<>(exception.getMessage(), null);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Map<String, String>>>
     handleMethodArgumentNotValidException(
@@ -58,8 +64,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<ApiResponse<Void>> handleInvalidCredentialException(InvalidCredentialsException exception){
-        ApiResponse<Void> reponse = new ApiResponse<>(exception.getMessage(), null);
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(reponse);
+        ApiResponse<Void> response = new ApiResponse<>(exception.getMessage(), null);
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
     }
 
 }
