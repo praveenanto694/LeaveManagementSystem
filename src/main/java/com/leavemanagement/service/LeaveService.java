@@ -1,6 +1,8 @@
 package com.leavemanagement.service;
 
 
+import com.leavemanagement.dto.LeaveApplicationRequest;
+import com.leavemanagement.dto.LeaveApplicationResponse;
 import com.leavemanagement.dto.LeaveBalanceResponse;
 import com.leavemanagement.dto.LeaveTypeResponse;
 import com.leavemanagement.entity.Employee;
@@ -8,6 +10,7 @@ import com.leavemanagement.entity.LeaveBalance;
 import com.leavemanagement.entity.LeaveType;
 import com.leavemanagement.exception.EmployeeInactiveException;
 import com.leavemanagement.exception.EmployeeNotFoundException;
+import com.leavemanagement.exception.InvalidRequestException;
 import com.leavemanagement.repository.EmployeeRepository;
 import com.leavemanagement.repository.LeaveBalanceRepository;
 import com.leavemanagement.repository.LeaveRequestRepository;
@@ -98,10 +101,31 @@ public class LeaveService {
         return finalResponse;
     }
 
+    @Transactional
+    public LeaveApplicationResponse applyLeave(String employeeId, LeaveApplicationRequest request) {
+
+        Employee employee = getActiveEmployee(employeeId);
+
+        if(employee.getReportingManagerId() == null){
+            throw new InvalidRequestException("There is no reporting manager for your employee ID");
+        }
+
+        if(!leaveTypeRepository.findActiveLeaveTypeNames().contains(request.getLeaveType()))
+        {
+            throw new InvalidRequestException("The selected leave tyoe cannot be used by employees. Please select other leaves");
+        }
+
+        LeaveType leaveType = leaveTypeRepository.findByLeaveType(request.getLeaveType());
+
+        Optional<LeaveBalance> leaveBalance = getLeaveBalanceByType(employeeId, leaveType, LocalDate.now().getYear());
+
+        return null;
+    }
+
 
     private Employee getActiveEmployee(String employeeId){
 
-        Optional<Employee> employeeResult = employeeRepository.findByEmployeeId(employeeId);
+        Optional<Employee> employeeResult = employeeRepository.findByEmployeeIdForUpdate(employeeId);
 
         if(employeeResult.isEmpty())
         {
